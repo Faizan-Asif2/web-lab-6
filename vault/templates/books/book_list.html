@@ -1,10 +1,16 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Books - BookVault{% endblock %}
 
 {% block content %}
 
-<h2>Books</h2>
+<h2>Books ({{ total_books }})</h2>
+
+<p>
+    Showing {{ page_obj.start_index }}-{{ page_obj.end_index }}
+    of {{ total_books }}
+</p>
 
 <form method="GET">
 
@@ -15,11 +21,25 @@
         value="{{ search_query }}"
     >
 
+    <select name="genre">
+
+        <option value="">All genres</option>
+
+        {% for value, label in genres %}
+            <option value="{{ value }}"
+                {% if selected_genre == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+
+    </select>
+
     <button type="submit">Search</button>
 
 </form>
 
 <table border="1">
+
     <thead>
         <tr>
             <th>#</th>
@@ -31,24 +51,32 @@
     </thead>
 
     <tbody>
+
         {% for book in books %}
         <tr>
-            <td>{{ forloop.counter }}</td>
+
+            <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+
             <td>
                 <a href="{% url 'books:book_detail' book.pk %}">
                     {{ book.title }}
                 </a>
             </td>
+
             <td>{{ book.author }}</td>
             <td>{{ book.genre }}</td>
             <td>{{ book.rating }}</td>
+
         </tr>
+
         {% empty %}
         <tr>
             <td colspan="5">No books found</td>
         </tr>
         {% endfor %}
-    </tbody>
-</table>
 
+    </tbody>
+
+</table>
+{% include 'partials/pagination.html' %}
 {% endblock %}
