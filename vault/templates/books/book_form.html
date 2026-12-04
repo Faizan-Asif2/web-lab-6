@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Add Book - BookVault{% endblock %}
+
+{% block content %}
+
+<h2>Add a New Book</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Add Book</button>
+
+</form>
+
+{% endblock %}

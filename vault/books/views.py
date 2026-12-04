@@ -1,4 +1,8 @@
-
+from django.urls import reverse_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
+from django.views.generic import CreateView
+from .forms import BookForm
 from django.http import Http404
 from django.core.paginator import InvalidPage
 from django.views.generic import DetailView, ListView
@@ -70,5 +74,29 @@ class BookListView(ListView):
         query_params.pop('page', None)
 
         context['query_params'] = query_params.urlencode()
-
+        context['total_books'] = context['paginator'].count
+        context['hidden_count'] = Book.objects.filter(
+        is_available=False
+        ).count()
         return context
+
+
+class BookCreateView(
+    LoginRequiredMixin,
+    SuccessMessageMixin,
+    CreateView
+):
+    model = Book
+    form_class = BookForm
+    template_name = 'books/book_form.html'
+    success_url = reverse_lazy('books:book_list')
+
+    def form_valid(self, form):
+        form.instance.added_by = self.request.user
+        return super().form_valid(form)
+
+    def get_success_message(self, cleaned_data):
+        return (
+            f"Book '{cleaned_data['title']}' "
+            f"was added by {self.request.user.username}."
+        )

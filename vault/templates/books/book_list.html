@@ -6,7 +6,9 @@
 {% block content %}
 
 <h2>Books ({{ total_books }})</h2>
-
+<p>
+    {{ total_books }} shown - {{ hidden_count }} hidden
+</p>
 <p>
     Showing {{ page_obj.start_index }}-{{ page_obj.end_index }}
     of {{ total_books }}
