@@ -1,19 +1,29 @@
+
+from django.views.generic import (
+    DetailView,
+    ListView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
+
 from django.urls import reverse_lazy
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.messages.views import SuccessMessageMixin
-from django.views.generic import CreateView
-from .forms import BookForm
 from django.http import Http404
 from django.core.paginator import InvalidPage
-from django.views.generic import DetailView, ListView
+
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    UserPassesTestMixin,
+    PermissionRequiredMixin,
+)
+
+from django.contrib.messages.views import SuccessMessageMixin
+
 from .models import Book
+from .forms import BookForm
 
 
-class BookDetailView(DetailView):
-    model = Book
-    template_name = 'books/book_detail.html'
-    context_object_name = 'book'
-
+# TASK 1: SMART SHELF
 
 class BookListView(ListView):
     model = Book
@@ -74,12 +84,25 @@ class BookListView(ListView):
         query_params.pop('page', None)
 
         context['query_params'] = query_params.urlencode()
+
         context['total_books'] = context['paginator'].count
+
         context['hidden_count'] = Book.objects.filter(
-        is_available=False
+            is_available=False
         ).count()
+
         return context
 
+
+# BOOK DETAIL VIEW
+
+class BookDetailView(DetailView):
+    model = Book
+    template_name = 'books/book_detail.html'
+    context_object_name = 'book'
+
+
+# TASK 2A: ADD BOOK
 
 class BookCreateView(
     LoginRequiredMixin,
@@ -100,3 +123,44 @@ class BookCreateView(
             f"Book '{cleaned_data['title']}' "
             f"was added by {self.request.user.username}."
         )
+
+
+# TASK 2B: UPDATE BOOK
+
+class BookUpdateView(
+    LoginRequiredMixin,
+    UserPassesTestMixin,
+    SuccessMessageMixin,
+    UpdateView
+):
+    model = Book
+    form_class = BookForm
+    template_name = 'books/book_form.html'
+
+    def test_func(self):
+        book = self.get_object()
+
+        if self.request.user.is_staff:
+            return True
+
+        return book.added_by == self.request.user
+
+    def get_success_message(self, cleaned_data):
+        return f"Book {self.object.title} updated."
+
+
+# TASK 2C: DELETE BOOK
+
+class BookDeleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    SuccessMessageMixin,
+    DeleteView
+):
+    model = Book
+    template_name = 'books/book_confirm_delete.html'
+    success_url = reverse_lazy('books:book_list')
+
+    permission_required = 'books.delete_book'
+
+    success_message = 'Book deleted.'

@@ -1,24 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Book Details</title>
-</head>
-<body>
 
-    <h1>{{ book.title }}</h1>
+{% extends 'base.html' %}
 
-    <p>Author: {{ book.author }}</p>
-    <p>Genre: {{ book.genre }}</p>
-    <p>Rating: {{ book.rating }}</p>
+{% block title %}Book Details{% endblock %}
 
-    <p>
-        Availability:
-        {% if book.is_available %}
-            Available
-        {% else %}
-            Not Available
-        {% endif %}
-    </p>
+{% block content %}
 
-</body>
-</html>
+<h1>{{ book.title }}</h1>
+
+<p>Author: {{ book.author }}</p>
+<p>Genre: {{ book.genre }}</p>
+<p>Rating: {{ book.rating }}</p>
+
+<p>
+    Availability:
+    {% if book.is_available %}
+        Available
+    {% else %}
+        Not Available
+    {% endif %}
+</p>
+
+<a href="{% url 'books:book_edit' book.pk %}">Edit Book</a>
+
+<a href="{% url 'books:book_delete' book.pk %}">Delete Book</a>
+
+<a href="{% url 'books:book_list' %}">Back to Books</a>
+
+{% endblock %}
