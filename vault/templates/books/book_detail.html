@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Details</title>
+</head>
+<body>
+
+    <h1>{{ book.title }}</h1>
+
+    <p>Author: {{ book.author }}</p>
+    <p>Genre: {{ book.genre }}</p>
+    <p>Rating: {{ book.rating }}</p>
+
+    <p>
+        Availability:
+        {% if book.is_available %}
+            Available
+        {% else %}
+            Not Available
+        {% endif %}
+    </p>
+
+</body>
+</html>
