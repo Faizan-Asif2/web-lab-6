@@ -14,4 +14,20 @@ class BookListView(ListView):
     context_object_name = 'books'
 
     def get_queryset(self):
-        return Book.objects.filter(is_available=True)
+        queryset = Book.objects.filter(is_available=True)
+
+        self.search_query = self.request.GET.get('q', '')
+
+        if self.search_query:
+            queryset = queryset.filter(
+                title__icontains=self.search_query
+            )
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['search_query'] = self.search_query
+
+        return context
